@@ -54,8 +54,8 @@
                                     <div class="exam-info">
                                         <h3 class="exam-title">{{ formatExamName(nextAvailableExam.name) }}</h3>
                                         <div class="exam-details">
-                                            <p class="detail-item"><i class="far fa-clock"></i> 檢測期程: 2026-06-01 ~
-                                                2026-06-30</p>
+                                            <p class="detail-item"><i class="far fa-clock"></i> 檢測期程: 2026-12-01 ~
+                                                2027-01-02</p>
                                             <p class="detail-item"><i class="fas fa-hourglass-half"></i> 考試時長: {{
                                                 totalExamTime }} 分鐘</p>
                                         </div>
@@ -181,15 +181,21 @@
 <script>
 import api from '@/config/api';
 
+// 1. 定義本次重新開放的施測期程
+const CURRENT_EXAM_START = new Date('2026-12-01T00:00:00');
+const CURRENT_EXAM_END = new Date('2027-01-02T23:59:59');
+
 const EXAM_MASTER_SETTINGS = {
     'ps-1': { 'EngToChi': { time: 15 }, 'ChiToEng': { time: 15 }, 'Listening': { time: 5 } },
     'ps-2': { 'EngToChi': { time: 15 }, 'ChiToEng': { time: 15 }, 'Listening': { time: 5 } },
+    'ps1-1201': { 'EngToChi': { time: 15 }, 'ChiToEng': { time: 15 }, 'Listening': { time: 5 } },
     'ms7-1': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } },
     'ms7-2': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } },
+    'ms7-1201': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } },
     'ms8-1': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } },
-    'ms8-2': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } }
+    'ms8-2': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } },
+    'ms8-1201': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } }
 };
-
 export default {
     name: 'TrialHall',
     props: {
@@ -204,20 +210,16 @@ export default {
             activeTab: 'challenge',
             hallAvatar: require('../../assets/image/home/exam-island.png'),
             examDialogVisible: false,
-            dialogStep: 1, // 1: 規則說明, 2: 最後警告
+            dialogStep: 1,
             warnImage: require('@/assets/image/trial-quiz/warn.png'),
-            // 正式考試
+            // 本次開放的正式考試（12/1 ~ 1/2）
             examTargets: [
-                { id: 'ps-2', name: '國小英語單字檢測-2', level: 'primary', parts: ['EngToChi', 'ChiToEng', 'Listening'] },
-                { id: 'ms7-2', name: '7年級英語單字檢測-2', level: '7', parts: ['EngToChi', 'ChiToEng', 'Listening', 'ContextFill'] },
-                { id: 'ms8-2', name: '8年級英語單字檢測-2', level: '8', parts: ['EngToChi', 'ChiToEng', 'Listening', 'ContextFill'] }
+                { id: 'ps1-1201', name: '國小英語單字檢測', level: 'primary', parts: ['EngToChi', 'ChiToEng', 'Listening'] },
+                { id: 'ms7-1201', name: '7年級英語單字檢測', level: '7', parts: ['EngToChi', 'ChiToEng', 'Listening', 'ContextFill'] },
+                { id: 'ms8-1201', name: '8年級英語單字檢測', level: '8', parts: ['EngToChi', 'ChiToEng', 'Listening', 'ContextFill'] }
             ],
-            // 練習卷 (隨時開放)
-            // practiceExams: [
-            //     { id: 'ps-1', name: '國小英語單字檢測-1', level: 'primary', parts: ['EngToChi', 'ChiToEng', 'Listening'], isPractice: true },
-            //     { id: 'ms7-1', name: '7年級英語單字檢測-1', level: 'secondary-7', parts: ['EngToChi', 'ChiToEng', 'Listening', 'ContextFill'], isPractice: true },
-            //     { id: 'ms8-1', name: '8年級英語單字檢測-1', level: 'secondary-8', parts: ['EngToChi', 'ChiToEng', 'Listening', 'ContextFill'], isPractice: true }
-            // ],
+            // 舊版考卷代碼（用於歷史紀錄一併查詢保留）
+            legacyExamIds: ['ps-1', 'ps-2', 'ms7-1', 'ms7-2', 'ms8-1', 'ms8-2'],
             historyList: [],
             isLoadingHistory: false,
             selectedExamTarget: null,
@@ -234,65 +236,33 @@ export default {
     computed: {
         isExamOpen() {
             const now = new Date();
-            const startTime = new Date('2026-06-01T00:00:00');
-            const endTime = new Date('2026-06-30T23:59:59');
+            const startTime = new Date('2026-12-01T00:00:00');
+            const endTime = new Date('2027-01-02T23:59:59');
             return now >= startTime && now <= endTime;
         },
         totalExamTime() {
             const examId = this.nextAvailableExam.id;
             const settings = EXAM_MASTER_SETTINGS[examId];
-
             if (!settings) return 0;
-
-            // 將所有單元的 time 加總
-            return Object.values(settings).reduce((acc, part) => {
-                return acc + (part.time || 0);
-            }, 0);
+            return Object.values(settings).reduce((acc, part) => acc + (part.time || 0), 0);
         },
-        // 過濾後的正式考試列表
-        filteredExamTargets() {
-            const completedCodes = this.historyList.map(h => h.code);
-            return this.examTargets.filter(target => !completedCodes.includes(target.id));
-        },
-
-        // // 過濾後的自主練習列表
-        // filteredPracticeExams() {
-        //     const completedCodes = this.historyList.map(h => h.code);
-        //     return this.practiceExams.filter(practice => !completedCodes.includes(practice.id));
-        // },
         nextAvailableExam() {
-            // 1. 根據目前解析出來的學生年級（'primary'、'7'、'8'），找出對應考卷
             const gradeExam = this.examTargets.find(target => target.level === this.studentClass);
-
-            // 2. 檢查這份考卷有沒有在歷史紀錄裡面（避免重複考）
-            const completedCodes = this.historyList.map(h => h.code);
-            const isCompleted = gradeExam ? completedCodes.includes(gradeExam.id) : false;
-
-            // 3. 如果找到了對應考卷而且還沒考過，就優先顯示它
-            if (gradeExam && !isCompleted) {
-                return gradeExam;
-            }
-
-            // 防呆防置：如果考過了或找不到，預設回傳符合該年級的考卷，或陣列第一個
             return gradeExam || this.examTargets[0];
         },
-
+        // 只判斷「本次開放期程內」是否已交卷，5月的舊紀錄不會鎖住這次
         isAllExamsCompleted() {
-            // 修改全部完成的判定：如果該年級的考卷代碼已經在 historyList 裡面，就代表該生已完成他的指定任務
-            const completedCodes = this.historyList.map(h => h.code);
             const gradeExam = this.examTargets.find(target => target.level === this.studentClass);
+            if (!gradeExam) return false;
 
-            if (gradeExam) {
-                return completedCodes.includes(gradeExam.id);
-            }
-            return false;
+            return this.historyList.some(record => {
+                if (record.code !== gradeExam.id) return false;
+                const answerDate = new Date(record.answer_time);
+                return answerDate >= CURRENT_EXAM_START && answerDate <= CURRENT_EXAM_END;
+            });
         },
-
-        // 判斷當前顯示的這份試卷是否已經考過
         isExamCompleted() {
-            if (!this.historyList || this.historyList.length === 0) return false;
-            const completedCodes = this.historyList.map(h => h.code);
-            return completedCodes.includes(this.nextAvailableExam.id);
+            return this.isAllExamsCompleted;
         }
     },
     methods: {
@@ -329,41 +299,79 @@ export default {
             this.historyList = [];
             const validRecords = [];
 
-            // 合併正式考試與自主練習的所有 ID
+            // 同時查詢「本次新考卷」與「過去舊考卷」，確保舊紀錄完整保留顯示
             const allPossibleIds = [
                 ...this.examTargets.map(t => t.id),
-                // ...this.practiceExams.map(t => t.id)
+                ...this.legacyExamIds
             ];
 
-            console.log("開始抓取歷史紀錄，目標清單:", allPossibleIds);
-
-            // 遍歷所有 ID 請求 API
             for (const code of allPossibleIds) {
                 try {
                     const res = await api.get('/students/exam-papers/history/', {
                         params: { code: code }
                     });
 
-                    // 確保回傳資料有效且包含題目資訊
                     if (res.data && res.data.questions) {
                         validRecords.push(res.data);
                     }
                 } catch (err) {
-                    // 404 代表該學生尚未作答這份試卷，屬於正常情況，不報錯
-                    if (err.response && err.response.status === 404) {
-                        console.log(`試卷 ${code} 尚未有作答紀錄。`);
-                    } else {
+                    if (err.response && err.response.status !== 404) {
                         console.error(`獲取試卷 ${code} 歷史失敗:`, err);
                     }
                 }
             }
 
-            // 將所有紀錄依照「答題時間」由新到舊排序
+            // 依照作答時間由新到舊排序
             this.historyList = validRecords.sort((a, b) =>
                 new Date(b.answer_time) - new Date(a.answer_time)
             );
 
             this.isLoadingHistory = false;
+        },
+
+        async confirmStartExam() {
+            const target = this.selectedExamTarget;
+            const now = new Date();
+
+            const startTime = new Date('2026-12-01T00:00:00');
+            const endTime = new Date('2027-01-02T23:59:59');
+
+            if (!target.isPractice) {
+                if (now < startTime) {
+                    this.$message.warning('此正式考試尚未開放（開放時間：2026-12-01 起）');
+                    this.examDialogVisible = false;
+                    return;
+                }
+                if (now > endTime) {
+                    this.$message.warning('此正式考試已結束（開放至 2027-01-02）');
+                    this.examDialogVisible = false;
+                    return;
+                }
+            }
+
+            this.examDialogVisible = false;
+            this.startExamFlow(target);
+        },
+
+        formatExamName(nameOrId) {
+            const nameMap = {
+                'ps-1': '國小英語單字檢測-1',
+                'ps-2': '國小英語單字檢測-2',
+                'ps1-1201': '國小英語單字檢測',
+                'ms7-1': '7年級英語單字檢測-1',
+                'ms7-2': '7年級英語單字檢測-2',
+                'ms7-1201': '7年級英語單字檢測',
+                'ms8-1': '8年級英語單字檢測-1',
+                'ms8-2': '8年級英語單字檢測-2',
+                'ms8-1201': '8年級英語單字檢測'
+            };
+
+            if (nameMap[nameOrId]) return nameMap[nameOrId];
+
+            const allExams = [...(this.examTargets || [])];
+            const found = allExams.find(ex => ex.id === nameOrId || ex.name === nameOrId);
+
+            return found ? found.name : nameOrId;
         },
         formatHistoryTime(timeStr) {
             if (!timeStr) return '';
@@ -393,33 +401,6 @@ export default {
         getExamTime(id) {
             const settings = EXAM_MASTER_SETTINGS[id];
             return settings ? Object.values(settings).reduce((acc, p) => acc + (p.time || 0), 0) : 0;
-        },
-
-        async confirmStartExam() {
-            const target = this.selectedExamTarget;
-            const now = new Date();
-
-            // 定義 6 月的起訖時間
-            const startTime = new Date('2026-06-01T00:00:00');
-            const endTime = new Date('2026-06-30T23:59:59');
-
-            if (!target.isPractice) {
-                // --- 正式考試卷 ---
-                if (now < startTime) {
-                    this.$message.warning('此正式考試尚未開放（開放時間：2026-06-01 起）');
-                    this.examDialogVisible = false;
-                    return;
-                }
-                if (now > endTime) {
-                    this.$message.warning('此正式考試已結束（開放至 2026-06-30）');
-                    this.examDialogVisible = false;
-                    return;
-                }
-            }
-
-            // 通過檢查，執行開始考試
-            this.examDialogVisible = false;
-            this.startExamFlow(target);
         },
         async startExamFlow(target) {
             try {

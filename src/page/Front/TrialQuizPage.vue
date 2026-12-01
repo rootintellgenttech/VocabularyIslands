@@ -3,11 +3,11 @@
         <div v-if="currentPhase === 'quiz'" :class="['main-card']">
 
             <!-- 一鍵完成考試 -->
-            <!-- <div v-if="isDevelopment" class="test-god-toolbar"
+            <div v-if="isDevelopment" class="test-god-toolbar"
                 style="padding: 10px; background: #fff3cd; border-bottom: 1px solid #ffeeba; display: flex; gap: 10px; justify-content: center;">
                 <el-button type="warning" size="mini" @click="godModeSkipCurrentPart">⏩ 跳過本階段</el-button>
                 <el-button type="danger" size="mini" @click="godModeCompleteWholeExam">🔥 一鍵全卷交卷</el-button>
-            </div> -->
+            </div>
 
             <template v-if="currentPhase === 'quiz' && currentQuestion">
                 <div class="header-wrap">
@@ -196,6 +196,23 @@ const EXAM_MASTER_SETTINGS = {
         'ChiToEng': { time: 10, totalScore: 32, next: 'part3-listening' },
         'Listening': { time: 5, totalScore: 8, next: 'ms-part4-context' },
         'ContextFill': { time: 15, totalScore: 20, next: null }
+    },
+    'ps1-1201': {
+        'EngToChi': { time: 15, totalScore: 50, next: 'part2-chi-eng' },
+        'ChiToEng': { time: 15, totalScore: 40, next: 'part3-listening' },
+        'Listening': { time: 5, totalScore: 10, next: null }
+    },
+    'ms7-1201': {
+        'EngToChi': { time: 10, totalScore: 40, next: 'part2-chi-eng' },
+        'ChiToEng': { time: 10, totalScore: 32, next: 'part3-listening' },
+        'Listening': { time: 5, totalScore: 8, next: 'ms-part4-context' },
+        'ContextFill': { time: 15, totalScore: 20, next: null }
+    },
+    'ms8-1201': {
+        'EngToChi': { time: 10, totalScore: 40, next: 'part2-chi-eng' },
+        'ChiToEng': { time: 10, totalScore: 32, next: 'part3-listening' },
+        'Listening': { time: 5, totalScore: 8, next: 'ms-part4-context' },
+        'ContextFill': { time: 15, totalScore: 20, next: null }
     }
 };
 
@@ -309,7 +326,11 @@ export default {
         examId: {
             immediate: false,
             handler(newExamId) {
+                this.currentQuestionIndex = 1;
                 this.loadQuizConfig(newExamId);
+                if (this.currentPartQuestions.length > 0) {
+                    this.currentQuestion = this.currentPartQuestions[0];
+                }
             }
         }
     },
@@ -705,8 +726,8 @@ export default {
     display: flex;
     align-items: center;
     flex-direction: column;
-    width: 100%;            
-    max-width: 55rem;       
+    width: 100%;
+    max-width: 55rem;
     box-shadow: 0.125rem 0.3125rem 1rem -0.75rem #000000;
     border-radius: 1.25rem;
     margin: 1rem 0;
@@ -716,12 +737,14 @@ export default {
     text-align: center;
     justify-self: center;
     justify-content: space-between;
-    min-height: 600px;     
+    min-height: 600px;
+
     .header-wrap {
         box-sizing: border-box;
-        width: 100%;         
+        width: 100%;
     }
 }
+
 .intro-card {
     @include main-card;
     width: 800px;
@@ -866,7 +889,8 @@ export default {
 
 .question-content {
     @include main-card-content;
-    .question-title{
+
+    .question-title {
         display: unset !important
     }
 }
@@ -893,19 +917,20 @@ export default {
 
 
 .context-fill-title {
-    font-size: 2.4rem !important; 
-    line-height: 1.6;           
+    font-size: 2.4rem !important;
+    line-height: 1.6;
     text-align: center;
-    word-break: break-word;   
+    word-break: break-word;
 
     span {
-        display: inline;      
-        white-space: normal;  
+        display: inline;
+        white-space: normal;
     }
+
     .fill-placeholder {
-        display: inline-block; 
-        white-space: nowrap;   
-        margin: 0 4px;         
+        display: inline-block;
+        white-space: nowrap;
+        margin: 0 4px;
     }
 }
 
@@ -976,25 +1001,28 @@ export default {
 
     .main-card {
         .question-content {
-        .instruction-text {
-            margin: 1.5rem 0;
-        }
+            .instruction-text {
+                margin: 1.5rem 0;
+            }
 
-        .question-title {
-            font-size: 4rem !important;
+            .question-title {
+                font-size: 4rem !important;
+            }
         }
-    }}
+    }
 }
 
 @media (orientation: landscape) and (max-height: 74.9988rem) {
     .quiz-page {
         padding-left: 0 !important;
     }
-.main-card {
-        min-height: auto;   
+
+    .main-card {
+        min-height: auto;
         height: 100%;
         width: auto;
     }
+
     .intro-card {
         height: 100%;
 
