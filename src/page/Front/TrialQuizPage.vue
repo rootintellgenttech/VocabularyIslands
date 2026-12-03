@@ -159,33 +159,43 @@
 import api from '@/config/api';
 
 
-// 測驗配置：設定各關卡的屬性與跳轉順序
 const EXAM_MASTER_SETTINGS = {
-    // --- 自主練習卷 (第一階段) ---
+    // 國小：3 單元（無第四關文意測驗）
     'ps-1': {
         'EngToChi': { time: 15, totalScore: 50, next: 'part2-chi-eng' },
         'ChiToEng': { time: 15, totalScore: 40, next: 'part3-listening' },
         'Listening': { time: 5, totalScore: 10, next: null }
     },
-    'ms7-1': {
-        'EngToChi': { time: 10, totalScore: 40, next: 'part2-chi-eng' },
-        'ChiToEng': { time: 10, totalScore: 32, next: 'part3-listening' },
-        'Listening': { time: 5, totalScore: 8, next: null }
-    },
-    'ms8-1': {
-        'EngToChi': { time: 10, totalScore: 40, next: 'part2-chi-eng' },
-        'ChiToEng': { time: 10, totalScore: 32, next: 'part3-listening' },
-        'Listening': { time: 5, totalScore: 8, next: 'ms-part4-context' },
-        'ContextFill': { time: 15, totalScore: 20, next: null }
-    },
-
-    // --- 正式考試卷 (第二階段) ---
     'ps-2': {
         'EngToChi': { time: 15, totalScore: 50, next: 'part2-chi-eng' },
         'ChiToEng': { time: 15, totalScore: 40, next: 'part3-listening' },
         'Listening': { time: 5, totalScore: 10, next: null }
     },
+    'ps1-1202': {
+        'EngToChi': { time: 15, totalScore: 50, next: 'part2-chi-eng' },
+        'ChiToEng': { time: 15, totalScore: 40, next: 'part3-listening' },
+        'Listening': { time: 5, totalScore: 10, next: null }
+    },
+
+    // 國中 7 年級：3 單元（無第四關文意測驗）
+    'ms7-1': {
+        'EngToChi': { time: 10, totalScore: 40, next: 'part2-chi-eng' },
+        'ChiToEng': { time: 10, totalScore: 40, next: 'part3-listening' },
+        'Listening': { time: 5, totalScore: 20, next: null }
+    },
     'ms7-2': {
+        'EngToChi': { time: 10, totalScore: 40, next: 'part2-chi-eng' },
+        'ChiToEng': { time: 10, totalScore: 40, next: 'part3-listening' },
+        'Listening': { time: 5, totalScore: 20, next: null }
+    },
+    'ms7-1202': {
+        'EngToChi': { time: 10, totalScore: 40, next: 'part2-chi-eng' },
+        'ChiToEng': { time: 10, totalScore: 40, next: 'part3-listening' },
+        'Listening': { time: 5, totalScore: 20, next: null }
+    },
+
+    // 國中 8 年級：4 單元（含第四關文意測驗）
+    'ms8-1': {
         'EngToChi': { time: 10, totalScore: 40, next: 'part2-chi-eng' },
         'ChiToEng': { time: 10, totalScore: 32, next: 'part3-listening' },
         'Listening': { time: 5, totalScore: 8, next: 'ms-part4-context' },
@@ -197,24 +207,14 @@ const EXAM_MASTER_SETTINGS = {
         'Listening': { time: 5, totalScore: 8, next: 'ms-part4-context' },
         'ContextFill': { time: 15, totalScore: 20, next: null }
     },
-    // --- 1202 新開放正式考卷 ---
-    'ps1-1202': {
-        'EngToChi': { time: 15, totalScore: 50, next: 'part2-chi-eng' },
-        'ChiToEng': { time: 15, totalScore: 40, next: 'part3-listening' },
-        'Listening': { time: 5, totalScore: 10, next: null }
-    },
-    'ms7-1202': {
-        'EngToChi': { time: 10, totalScore: 40, next: 'part2-chi-eng' },
-        'ChiToEng': { time: 10, totalScore: 32, next: 'part3-listening' },
-        'Listening': { time: 5, totalScore: 8, next: 'ms-part4-context' },
-        'ContextFill': { time: 15, totalScore: 20, next: null }
-    },
     'ms8-1202': {
         'EngToChi': { time: 10, totalScore: 40, next: 'part2-chi-eng' },
         'ChiToEng': { time: 10, totalScore: 32, next: 'part3-listening' },
         'Listening': { time: 5, totalScore: 8, next: 'ms-part4-context' },
         'ContextFill': { time: 15, totalScore: 20, next: null }
     },
+
+    // 國中 9 年級：4 單元（含第四關文意測驗）
     'ms9-1202': {
         'EngToChi': { time: 10, totalScore: 40, next: 'part2-chi-eng' },
         'ChiToEng': { time: 10, totalScore: 32, next: 'part3-listening' },
@@ -347,7 +347,7 @@ export default {
             if (!meta) return this.goBack();
             const cleanCode = (this.examCode || "").trim();
             const specificSet = EXAM_MASTER_SETTINGS[cleanCode]?.[meta.type];
-            const rawQuestions = this.examData.parts[meta.type] || [];
+            const rawQuestions = this.examData?.parts?.[meta.type] || [];
 
             this.currentPartQuestions = rawQuestions.map(q => ({
                 id: q.id,
@@ -749,6 +749,10 @@ export default {
     .header-wrap {
         box-sizing: border-box;
         width: 100%;
+        padding: 16px;
+        gap: 0 28px;
+        @include flex-center;
+        justify-content: space-between;
     }
 }
 
