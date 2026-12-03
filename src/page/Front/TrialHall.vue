@@ -188,14 +188,17 @@ const CURRENT_EXAM_END = new Date('2027-01-02T23:59:59');
 const EXAM_MASTER_SETTINGS = {
     'ps-1': { 'EngToChi': { time: 15 }, 'ChiToEng': { time: 15 }, 'Listening': { time: 5 } },
     'ps-2': { 'EngToChi': { time: 15 }, 'ChiToEng': { time: 15 }, 'Listening': { time: 5 } },
-    'ps1-1201': { 'EngToChi': { time: 15 }, 'ChiToEng': { time: 15 }, 'Listening': { time: 5 } },
+    'ps1-1202': { 'EngToChi': { time: 15 }, 'ChiToEng': { time: 15 }, 'Listening': { time: 5 } },
     'ms7-1': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } },
     'ms7-2': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } },
-    'ms7-1201': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } },
+    'ms7-1202': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } },
     'ms8-1': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } },
     'ms8-2': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } },
-    'ms8-1201': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } }
+    'ms8-1202': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } },
+    'ms9-1202': { 'EngToChi': { time: 10 }, 'ChiToEng': { time: 10 }, 'Listening': { time: 5 }, 'ContextFill': { time: 15 } }
 };
+
+
 export default {
     name: 'TrialHall',
     props: {
@@ -214,9 +217,10 @@ export default {
             warnImage: require('@/assets/image/trial-quiz/warn.png'),
             // 本次開放的正式考試（12/1 ~ 1/2）
             examTargets: [
-                { id: 'ps1-1201', name: '國小英語單字檢測', level: 'primary', parts: ['EngToChi', 'ChiToEng', 'Listening'] },
-                { id: 'ms7-1201', name: '7年級英語單字檢測', level: '7', parts: ['EngToChi', 'ChiToEng', 'Listening', 'ContextFill'] },
-                { id: 'ms8-1201', name: '8年級英語單字檢測', level: '8', parts: ['EngToChi', 'ChiToEng', 'Listening', 'ContextFill'] }
+                { id: 'ps1-1202', name: '國小英語單字檢測-2', level: 'primary', parts: ['EngToChi', 'ChiToEng', 'Listening'] },
+                { id: 'ms7-1202', name: '7年級英語單字檢測-2', level: '7', parts: ['EngToChi', 'ChiToEng', 'Listening', 'ContextFill'] },
+                { id: 'ms8-1202', name: '8年級英語單字檢測-2', level: '8', parts: ['EngToChi', 'ChiToEng', 'Listening', 'ContextFill'] },
+                { id: 'ms9-1202', name: '9年級英語單字檢測-2', level: '9', parts: ['EngToChi', 'ChiToEng', 'Listening', 'ContextFill'] }
             ],
             // 舊版考卷代碼（用於歷史紀錄一併查詢保留）
             legacyExamIds: ['ps-1', 'ps-2', 'ms7-1', 'ms7-2', 'ms8-1', 'ms8-2'],
@@ -277,8 +281,8 @@ export default {
 
                 if (match) {
                     const gradeNum = match[1]; // 拿到開頭的數字字串
-                    if (gradeNum === '7' || gradeNum === '8') {
-                        this.studentClass = gradeNum; // 設定為 '7' 或 '8'
+                    if (gradeNum === '7' || gradeNum === '8' || gradeNum === '9') {
+                        this.studentClass = gradeNum; // 設定為 '7'、'8' 或 '9'
                     } else {
                         this.studentClass = 'primary'; // 其他數字預設回歸國小
                     }
@@ -357,13 +361,14 @@ export default {
             const nameMap = {
                 'ps-1': '國小英語單字檢測-1',
                 'ps-2': '國小英語單字檢測-2',
-                'ps1-1201': '國小英語單字檢測',
+                'ps1-1202': '國小英語單字檢測-2',
                 'ms7-1': '7年級英語單字檢測-1',
                 'ms7-2': '7年級英語單字檢測-2',
-                'ms7-1201': '7年級英語單字檢測',
+                'ms7-1202': '7年級英語單字檢測-2',
                 'ms8-1': '8年級英語單字檢測-1',
                 'ms8-2': '8年級英語單字檢測-2',
-                'ms8-1201': '8年級英語單字檢測'
+                'ms8-1202': '8年級英語單字檢測-2',
+                'ms9-1202': '9年級英語單字檢測-2'
             };
 
             if (nameMap[nameOrId]) return nameMap[nameOrId];
@@ -559,24 +564,7 @@ export default {
             downloadAnchorNode.click();
             downloadAnchorNode.remove();
         },
-        formatExamName(nameOrId) {
-            // 優先定義完整的名稱對照表 (包含所有正式與練習卷)
-            const nameMap = {
-                'ps-1': '國小英語單字檢測-1',
-                'ps-2': '國小英語單字檢測-2',
-                'ms7-1': '7年級英語單字檢測-1',
-                'ms7-2': '7年級英語單字檢測-2',
-                'ms8-1': '8年級英語單字檢測-1',
-                'ms8-2': '8年級英語單字檢測-2'
-            };
 
-            if (nameMap[nameOrId]) return nameMap[nameOrId];
-
-            const allExams = [...(this.examTargets || []), ...(this.practiceExams || [])];
-            const found = allExams.find(ex => ex.id === nameOrId || ex.name === nameOrId);
-
-            return found ? found.name : nameOrId;
-        },
         goToHistoryDetail(record) {
             console.log("原始 API 紀錄:", record);
             const formattedName = this.formatExamName(record.exam_name);

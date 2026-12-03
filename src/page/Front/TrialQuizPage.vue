@@ -197,18 +197,25 @@ const EXAM_MASTER_SETTINGS = {
         'Listening': { time: 5, totalScore: 8, next: 'ms-part4-context' },
         'ContextFill': { time: 15, totalScore: 20, next: null }
     },
-    'ps1-1201': {
+    // --- 1202 新開放正式考卷 ---
+    'ps1-1202': {
         'EngToChi': { time: 15, totalScore: 50, next: 'part2-chi-eng' },
         'ChiToEng': { time: 15, totalScore: 40, next: 'part3-listening' },
         'Listening': { time: 5, totalScore: 10, next: null }
     },
-    'ms7-1201': {
+    'ms7-1202': {
         'EngToChi': { time: 10, totalScore: 40, next: 'part2-chi-eng' },
         'ChiToEng': { time: 10, totalScore: 32, next: 'part3-listening' },
         'Listening': { time: 5, totalScore: 8, next: 'ms-part4-context' },
         'ContextFill': { time: 15, totalScore: 20, next: null }
     },
-    'ms8-1201': {
+    'ms8-1202': {
+        'EngToChi': { time: 10, totalScore: 40, next: 'part2-chi-eng' },
+        'ChiToEng': { time: 10, totalScore: 32, next: 'part3-listening' },
+        'Listening': { time: 5, totalScore: 8, next: 'ms-part4-context' },
+        'ContextFill': { time: 15, totalScore: 20, next: null }
+    },
+    'ms9-1202': {
         'EngToChi': { time: 10, totalScore: 40, next: 'part2-chi-eng' },
         'ChiToEng': { time: 10, totalScore: 32, next: 'part3-listening' },
         'Listening': { time: 5, totalScore: 8, next: 'ms-part4-context' },
