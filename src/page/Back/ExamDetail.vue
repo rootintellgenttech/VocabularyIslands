@@ -1,5 +1,5 @@
 <template>
-  <div class="detail-container">
+  <div class="detail-container" v-loading="isLoading" element-loading-text="載入考試分析數據中...">
     <div class="detail-header">
       <div class="back-link" @click="$router.back()">
         <i class="el-icon-arrow-left"></i> 試卷名稱：{{ examName }}
@@ -31,11 +31,11 @@
         </div>
       </div>
 
-      <div class="chart-wrapper">
+      <div class="chart-wrapper" style="min-height: 350px;">
         <apexchart v-if="hasChartData" type="bar" height="350" :options="distChartOptions" :series="filteredDistSeries">
         </apexchart>
 
-        <div v-else class="empty-chart-tips"
+        <div v-else-if="!isLoading" class="empty-chart-tips"
           style="height: 350px; display: flex; flex-direction: column; justify-content: center; align-items: center; background-color: #fcfcfc; border-radius: 8px; border: 1px dashed #ebeef5;">
           <i class="fas fa-chart-bar" style="font-size: 48px; color: #DCDFE6; margin-bottom: 15px;"></i>
           <p style="margin: 0; font-size: 16px; font-weight: bold; color: #909399;">所選條件目前尚無考試數據</p>
@@ -166,23 +166,27 @@
 
 <script>
 import api from '@/config/api';
-
 const EXAM_TYPE_MAP = {
-  '1': 'primary', // 國小英語單字檢測-2
-  '2': 'junior',  // 7年級英語單字檢測-2
-  '3': 'junior'   // 8年級英語單字檢測-2
+  // 新開放 1202 考卷
+  '7': 'primary',  // ps1-1202 國小英語單字檢測-2
+  '8': 'junior',   // ms7-1202 7年級英語單字檢測-2
+  '9': 'junior',   // ms8-1202 8年級英語單字檢測-2
+  '10': 'junior',  // ms9-1202 9年級英語單字檢測-2
+  // 舊考卷對應保留
+  '1': 'primary',
+  '2': 'junior',
+  '3': 'junior'
 };
-
 
 export default {
   name: 'ExamDetail',
   data() {
 
     return {
+      isLoading: true, // 控制全頁資料載入狀態
       userRole: localStorage.getItem('userRole') || 'school_admin',
       examName: this.$route.query.name || '未定義試卷',
-      examId: this.$route.query.id || 1,
-
+      examId: Number(this.$route.query.id) || 7,
       rawStatsData: null, // 儲存 API 回傳的統計對象
       rawListData: [],    // 儲存 list API 的原始結果
 
@@ -488,6 +492,7 @@ export default {
       printWindow.document.close();
     },
     async fetchExamDetailData() {
+      this.isLoading = true;
       try {
         const [statsRes, listRes] = await Promise.all([
           api.post('/students/exam-stats/', { exam_id: this.examId }),
@@ -499,8 +504,8 @@ export default {
 
         const d = statsRes.data;
         const firstData = Array.isArray(d) ? d[0] : d;
-        this.globalStats.avg = firstData.global_avg_score || firstData.league_avg_score || 0;
-        this.globalStats.participants = firstData.participants || 0;
+        this.globalStats.avg = firstData?.global_avg_score || firstData?.league_avg_score || 0;
+        this.globalStats.participants = firstData?.participants || 0;
 
         if (this.userRole === 'global_leader') {
           this.processGlobalData(d, this.rawListData);
@@ -511,6 +516,9 @@ export default {
         }
       } catch (err) {
         console.error("載入失敗", err);
+        this.$message && this.$message.error('考試分析數據載入失敗，請稍後再試');
+      } finally {
+        this.isLoading = false;
       }
     },
 
